@@ -38,7 +38,7 @@ export const SettingPage = () => {
 
   return (
     <div className="px-4">
-      <BackButton onBackClick={handleBackClick} />
+      <BackButton onClick={handleBackClick} />
 
       <div className="p-2">
         <h2>Настройки</h2>

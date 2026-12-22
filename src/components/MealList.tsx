@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { format } from "date-fns";
-import { deleteProductOffline, useAppDispatch, useAppSelector } from "../store";
-import { copyProduct, editProduct } from "../store/mealsSlice";
+import { useAppDispatch, useAppSelector } from "../store";
+import { copyProduct, deleteProduct, editProduct } from "../store/mealsSlice";
 import type { MealEntry } from "../types";
 import { useParams } from "react-router-dom";
 import { useContextMenu } from "../hooks/useContextMenu";
@@ -18,16 +18,15 @@ export const MealList = () => {
   const { productsData, selectedDate } = useAppSelector((state) => state.meal);
   const dispatch = useAppDispatch();
   const { mealId } = useParams();
-
   const dateKey = format(selectedDate, "dd.MM.yy");
-  const dayData = productsData?.find((p) => p.date === dateKey);
 
   const { contextMenu, setContextMenu, handleContextMenu, handleTouchStart, clearTouchTimer } =
     useContextMenu<MealEntry>();
 
   const filteredItems = useMemo(() => {
-    return dayData?.items.filter((item) => item.meal === mealId) || [];
-  }, [dayData, mealId]);
+    return productsData[dateKey]?.filter((item) => item.meal === mealId) || [];
+  }, [productsData, mealId]);
+
 
   const totals = useMemo<Totals>(() => {
     return filteredItems.reduce<Totals>(
@@ -50,7 +49,8 @@ export const MealList = () => {
   };
 
   const handleDelete = (item: MealEntry) => {
-    dispatch(deleteProductOffline({ selectedDate, item }));
+    dispatch(deleteProduct({selectedDate, item}))
+    // dispatch(deleteProductOffline({ selectedDate, item }));
     setContextMenu(null);
   };
 
@@ -96,7 +96,7 @@ export const MealList = () => {
             </div>
           ))}
 
-          {dayData && dayData.items.length > 1 && (
+          {productsData[dateKey] && (
             <div className="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-100 flex justify-between items-center">
               <div className="flex flex-col flex-1 pr-2">
                 <span className="font-bold text-slate-700 text-start text-sm">Всего в категории</span>

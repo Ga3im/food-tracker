@@ -1,7 +1,8 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { MealEntry, MealType, DailyGoalsType, DeleteProductGroup, ProductGroup, BaseProduct } from "../types";
 import { format } from "date-fns";
-import { addProductToDatabaseOffline, deleteProductDatabaseOffline, deleteProductOffline, loadOfflineData } from ".";
+import { addProductToDatabaseOffline, deleteProductDatabaseOffline, loadOfflineData } from ".";
+// import { addProductToDatabaseOffline, deleteProductDatabaseOffline, deleteProductOffline, loadOfflineData } from ".";
 
 export const initialFormState: MealEntry = {
   meal: "",
@@ -16,7 +17,7 @@ export const initialFormState: MealEntry = {
 
 export type MealStateType = {
   product: MealEntry;
-  productsData: ProductGroup[];
+  productsData: ProductGroup;
   databaseProducts: BaseProduct[] | null;
   dailyGoals: DailyGoalsType;
   editedProduct: MealEntry | null;
@@ -24,18 +25,20 @@ export type MealStateType = {
   status: "idle" | "loading" | "succeeded" | "failed";
   selectedDate: Date | string;
   copiedProduct: MealEntry | null;
+  searchedProducts: ProductGroup | null;
 };
 
 const initialState: MealStateType = {
   product: initialFormState,
   editedProduct: null,
   copiedProduct: null,
-  productsData: [],
+  productsData: JSON.parse(localStorage.getItem("productsData") ?? "{}"),
   databaseProducts: null,
   dailyGoals: { proteins: 0, fats: 0, carbs: 0, calories: 0 },
   isDirectInput: false,
   status: "idle",
   selectedDate: new Date(),
+  searchedProducts: null,
 };
 
 export const mealSlice = createSlice({
@@ -54,6 +57,7 @@ export const mealSlice = createSlice({
       const calculatedProduct = {
         ...product,
         meal: meal,
+        id: crypto.randomUUID(),
         proteins: state.isDirectInput
           ? product.proteins
           : Number((+product.proteins * (0.01 * +product.weight)).toFixed(1)),
@@ -61,17 +65,13 @@ export const mealSlice = createSlice({
         carbs: state.isDirectInput ? product.carbs : Number((+product.carbs * (0.01 * +product.weight)).toFixed(1)),
         calories: state.isDirectInput ? product.calories : Math.round(+product.calories * (0.01 * +product.weight)),
       };
-
-      const dayEntry = state.productsData?.find((p) => p.date === date);
-      if (dayEntry) {
-        dayEntry.items.push(calculatedProduct);
+      if (!state.productsData[date]) {
+        state.productsData[date] = [calculatedProduct];
       } else {
-        state.productsData.push({
-          date: date,
-          dailyLimit: state.dailyGoals,
-          items: [calculatedProduct],
-        });
+        state.productsData[date].push(calculatedProduct);
       }
+
+      localStorage.setItem("productsData", JSON.stringify(state.productsData));
     },
     updateProduct: (
       state,
@@ -100,11 +100,12 @@ export const mealSlice = createSlice({
           : Math.round(+updatedProduct.calories * (0.01 * +updatedProduct.weight)),
       };
 
-      const dayEntry = state.productsData.find((p) => p.date === date);
-      if (dayEntry) {
-        const itemIndex = dayEntry.items.findIndex((item) => item.id === updatedProduct.id);
+      if (state.productsData[date]) {
+        const itemIndex = state.productsData[date].findIndex((item) => item.id === updatedProduct.id);
+
         if (itemIndex !== -1) {
-          dayEntry.items[itemIndex] = calculatedProduct;
+          state.productsData[date][itemIndex] = calculatedProduct;
+          localStorage.setItem("productsData", JSON.stringify(state.productsData));
         }
       }
       state.editedProduct = null;
@@ -132,11 +133,8 @@ export const mealSlice = createSlice({
     deleteProduct: (state, action: PayloadAction<DeleteProductGroup>) => {
       const { selectedDate, item } = action.payload;
       const date = format(selectedDate, "dd.MM.yy");
-      state.productsData.forEach((p) => {
-        if (p.date === date) {
-          p.items = p.items.filter((i) => i.id !== item.id);
-        }
-      });
+      state.productsData[date] = state.productsData[date].filter((i) => i.id !== item.id);
+      localStorage.setItem("productsData", JSON.stringify(state.productsData));
       state.editedProduct = null;
     },
     cancelEdit: (state) => {
@@ -178,37 +176,75 @@ export const mealSlice = createSlice({
     setSelectedDate: (state, action: PayloadAction<Date | string>) => {
       state.selectedDate = action.payload;
     },
+    productSearch: (state, action: PayloadAction<string>) => {
+      const normalize = (str: string) => (str ?? "").toLowerCase().replace(/ё/g, "е").trim();
+
+      const query = normalize(action.payload);
+
+      // Если строка поиска пустая — очищаем результаты в null, как у вас в типах
+      if (!query) {
+        state.searchedProducts = null;
+        return;
+      }
+
+      const queryWords = query.split(/\s+/);
+
+      const filteredEntries = Object.entries(state.productsData ?? {})
+        .map(([date, products]) => {
+          if (!Array.isArray(products)) return null;
+
+          const matchedProducts = products.filter((item) => {
+            const name = normalize(item.productName);
+            return queryWords.every((word) => name.includes(word));
+          });
+
+          if (matchedProducts.length === 0) {
+            return null;
+          }
+
+          return [date, matchedProducts] as const;
+        })
+        .filter((entry): entry is [string, MealEntry[]] => entry !== null);
+
+      state.searchedProducts = Object.fromEntries(filteredEntries);
+    },
   },
   extraReducers: (builder) => {
     builder
+      // --- ЗАГРУЗКА ДАННЫХ ПРИ СТАРТЕ ПРИЛОЖЕНИЯ ---
       .addCase(loadOfflineData.pending, (state) => {
         state.status = "loading";
       })
       .addCase(loadOfflineData.fulfilled, (state, action) => {
         state.status = "succeeded";
-        if (action.payload.products) state.productsData = action.payload.products;
-        if (action.payload.dailyGoals) state.dailyGoals = action.payload.dailyGoals;
 
-        // 🌟 Наполняем базу продуктов данными при загрузке приложения
-        if ((action.payload as any).foodDatabase) {
-          state.databaseProducts = (action.payload as any).foodDatabase;
+        // Если в IndexedDB есть сохраненный дневник, перезаписываем стейт
+        if (action.payload.products) {
+          // state.productsData = action.payload.products;
+        }
+
+        // Наполняем справочник продуктов данными (больше никакой any-типизации!)
+        if (action.payload.foodDatabase) {
+          state.databaseProducts = action.payload.foodDatabase;
         }
       })
       .addCase(loadOfflineData.rejected, (state) => {
         state.status = "failed";
       })
-      .addCase(deleteProductOffline.fulfilled, (state, action) => {
-        state.productsData = action.payload;
-      })
+
+      // --- УПРАВЛЕНИЕ СПРАВОЧНИКОМ ПРОДУКТОВ (БАЗОЙ) ---
+      // Успешное добавление нового продукта в справочник
       .addCase(addProductToDatabaseOffline.fulfilled, (state, action) => {
-        if (!state.databaseProducts) state.databaseProducts = [];
+        if (!state.databaseProducts) {
+          state.databaseProducts = [];
+        }
         state.databaseProducts.push(action.payload);
       })
+      // Успешное удаление продукта из справочника по ID
       .addCase(deleteProductDatabaseOffline.fulfilled, (state, action) => {
-        const deletedProductId = action.payload; // Сюда прилетает ID в виде строки
+        const deletedProductId = action.payload; // Получаем ID удаленного продукта
 
         if (state.databaseProducts) {
-          // Явно перезаписываем массив новым отфильтрованным списком
           state.databaseProducts = state.databaseProducts.filter((item) => item.id !== deletedProductId);
         }
       });
@@ -228,5 +264,6 @@ export const {
   setEdittingProduct,
   setIsDirectInput,
   setSelectedDate,
+  productSearch,
 } = mealSlice.actions;
 export const mealReduser = mealSlice.reducer;

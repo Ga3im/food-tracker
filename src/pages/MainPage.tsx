@@ -1,97 +1,52 @@
-import { useEffect, useState } from "react";
-import { useIsDesktop } from "../hooks/useIsDesktop";
-import { Options } from "../components/Options";
-import { History } from "../components/History";
+import { useState } from "react";
+import { Options } from "../components/OptionsTab";
+import { History } from "../components/HistoryTab";
+import { WeightTab } from "../components/WeightTab";
 
 export const MainPage = () => {
-  const [activeTab, setActiveTab] = useState<"actions" | "history" | "both">(
-    "actions"
-  );
-  const [touchStart, setTouchStart] = useState<{
-    x: number;
-    y: number;
-    time: number;
-  } | null>(null);
+  const [activeTab, setActiveTab] = useState<string>(() => sessionStorage.getItem("activeTab") ?? "actions");
 
-  const { isDesktop } = useIsDesktop();
-  
-  useEffect(() => {
-    if (isDesktop) {
-      setActiveTab("both");
-    } else {
-      setActiveTab("actions");
-    }
-  }, [isDesktop]);
-
-  const handleTouchStart = (e: React.TouchEvent) =>
-    setTouchStart({
-      ...touchStart,
-      x: e.targetTouches[0].clientX,
-      y: e.targetTouches[0].clientY,
-      time: Date.now(),
-    });
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!touchStart) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const touchEndY = e.changedTouches[0].clientY;
-    const touchEndTime = Date.now();
-
-    const horizontal = touchStart.x - touchEndX;
-    const vertical = touchStart.y - touchEndY;
-    const duration = touchEndTime - touchStart.time;
-
-    const minSpeed = 0.5; // 0.5px за 1мс
-    const isFastSwipe =
-      duration < 300 && Math.abs(horizontal) / duration > minSpeed;
-
-    if (
-      isFastSwipe &&
-      horizontal > 50 &&
-      Math.abs(vertical) < Math.abs(horizontal)
-    )
-      setActiveTab("history"); // Свайп влево
-    if (
-      isFastSwipe &&
-      horizontal < -50 &&
-      Math.abs(vertical) < Math.abs(horizontal)
-    )
-      setActiveTab("actions"); // Свайп вправо
-    setTouchStart(null);
+  const handleSaveTab = (value: string) => {
+    setActiveTab(value);
+    sessionStorage.setItem("activeTab", value);
   };
 
   return (
-    <div
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      className="min-h-screen bg-slate-50 px-4 sm:p-8 font-sans"
-    >
-      {/* Точки-индикаторы вверху */}
-      <div className="flex justify-center gap-2 py-2 md:hidden">
+    <div className="min-h-screen bg-slate-50 px-4 p-2 font-sans">
+      {/* Вкладки */}
+      <div className="flex border-indigo-600 pb-2 border-t">
         <div
-          onClick={() => setActiveTab("actions")}
-          className={`h-1.5 rounded-full transition-all duration-300 ${
-            activeTab === "actions" ? "w-8 bg-indigo-600" : "w-2 bg-slate-300"
-          }`}
-        />
+          onClick={() => handleSaveTab("actions")}
+          className={`px-2 cursor-pointer ${activeTab === "actions" ? "bg-linear-to-b from-indigo-600/50" : ""}`}
+        >
+          Дневник
+        </div>
         <div
-          onClick={() => setActiveTab("history")}
-          className={`h-1.5 rounded-full transition-all duration-300 ${
-            activeTab === "history" ? "w-8 bg-indigo-600" : "w-2 bg-slate-300"
-          }`}
-        />
+          onClick={() => handleSaveTab("history")}
+          className={`px-2 cursor-pointer ${activeTab === "history" ? "bg-linear-to-b from-indigo-600/50" : ""}`}
+        >
+          История
+        </div>
+        <div
+          onClick={() => handleSaveTab("weight")}
+          className={`px-2 cursor-pointer ${activeTab === "weight" ? "bg-linear-to-b from-indigo-600/50" : ""}`}
+        >
+          Вес
+        </div>
       </div>
 
       {activeTab === "actions" && <Options />}
 
       {activeTab === "history" && <History />}
 
-      {activeTab === "both" && (
+      {activeTab === "weight" && <WeightTab />}
+
+      {/* {activeTab === "both" && (
         <div className="md:grid md:grid-cols-2">
           <History />
           <Options />
         </div>
-      )}
+      )} */}
     </div>
   );
 };

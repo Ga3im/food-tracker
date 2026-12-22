@@ -26,6 +26,7 @@ export const Calendar = () => {
   const startDate = startOfWeek(firstDayOfMonth, { weekStartsOn: 1 });
   const endDate = endOfWeek(lastDayOfMonth, { weekStartsOn: 1 });
   const calendarDays = eachDayOfInterval({ start: startDate, end: endDate });
+  const products = productsData;
 
   const weekDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 
@@ -37,21 +38,26 @@ export const Calendar = () => {
   });
 
   const daysWithData = new Set<string>();
-  productsData?.forEach((item) => {
-    const parts = item.date.split(".");
-    if (parts.length !== 3) return;
+  if (products) {
+    const currentMonthNum = currentMonth.getMonth() + 1;
+    const currentYearNum = currentMonth.getFullYear() % 100;
 
-    const [dayStr, monthStr, yearShort] = parts;
+    Object.entries(products).forEach(([date, items]) => {
+      // Если за этот день массив пустой — не отмечаем день в календаре
+      if (!items) return;
 
-    const currentMonthStr = format(currentMonth, "MM");
-    const currentYearStr = format(currentMonth, "yy");
+      const parts = date.split(".");
+      if (parts.length !== 3) return;
 
-    if (monthStr === currentMonthStr && yearShort === currentYearStr) {
-      daysWithData.add(dayStr.padStart(2, "0"));
-    }
-  });
+      const [day, month, year] = parts.map(Number);
 
-  const handleSelectDate = (day: Date) => {    
+      if (month === currentMonthNum && year === currentYearNum) {
+        daysWithData.add(String(day).padStart(2, "0"));
+      }
+    });
+  }
+
+  const handleSelectDate = (day: Date) => {
     dispatch(setSelectedDate(day));
   };
 
