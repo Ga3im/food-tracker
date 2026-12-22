@@ -1,31 +1,18 @@
-const BackIcon = () => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="m15 18-6-6 6-6" />
-  </svg>
-);
+import { ChevronLeftIcon } from "../icons/ChevronLeftIcon";
 
 type BackButtonProp = {
-  onBackClick: () => void;
+  onClick: () => void;
 };
 
-export const BackButton = ({ onBackClick }: BackButtonProp) => {
+export const BackButton = ({ onClick }: BackButtonProp) => {
   return (
     <div className="mx-auto pt-4">
       <button
-        onClick={onBackClick}
+        onClick={onClick}
         className="p-1 -ml-2 text-slate-600 hover:text-indigo-600 transition-colors flex items-center gap-1 group"
       >
         <div className="transform group-hover:-translate-x-0.5 transition-transform">
-          <BackIcon />
+          <ChevronLeftIcon />
         </div>
         <span className="font-semibold text-sm">Назад</span>
       </button>

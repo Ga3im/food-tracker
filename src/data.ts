@@ -2,8 +2,7 @@ import type { ProductGroup } from "./types";
 
 export const products: ProductGroup[] = [
   {
-    date: "22.04.26",
-    items: [
+    "22.04.26": [
       {
         id: "1",
         meal: "breakfast",

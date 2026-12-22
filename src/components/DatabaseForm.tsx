@@ -1,5 +1,5 @@
 import React, { useState, type Dispatch, type SetStateAction } from "react";
-import { addProductToDatabaseOffline, useAppDispatch, useAppSelector } from "../store";
+import { useAppSelector } from "../store";
 import { macronutrients } from "./Form";
 import type { BaseProduct } from "../types";
 
@@ -39,7 +39,6 @@ export const DatabaseForm = ({ setIsOpenForm }: DatabaseFormType) => {
   });
 
   const { isDirectInput } = useAppSelector((state) => state.meal);
-  const dispatch = useAppDispatch();
   const handleCloseForm = () => {
     setIsOpenForm(false);
   };
@@ -58,7 +57,7 @@ export const DatabaseForm = ({ setIsOpenForm }: DatabaseFormType) => {
       return;
     }
 
-    dispatch(addProductToDatabaseOffline(newProduct));
+    // dispatch(addProductToDatabaseOffline(newProduct));
     setIsError(false);
     setNewProduct({
       id: crypto.randomUUID(),

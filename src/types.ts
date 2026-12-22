@@ -12,9 +12,11 @@ export type MealEntry = {
 };
 
 export type ProductGroup = {
-  date: string;
-  dailyLimit?: DailyGoalsType;
-  items: MealEntry[];
+  [date: string]: MealEntry[];
+};
+
+export type WeightData = {
+  [date: string]: number;
 };
 
 export type BaseProduct = {

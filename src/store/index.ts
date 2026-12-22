@@ -1,121 +1,96 @@
-import {
-  configureStore,
-  createAsyncThunk,
-  type Middleware,
-} from "@reduxjs/toolkit";
-import { mealReduser, addProduct, deleteProduct } from "./mealsSlice";
-import {
-  useDispatch,
-  useSelector,
-  type TypedUseSelectorHook,
-} from "react-redux";
+import { configureStore, createAsyncThunk } from "@reduxjs/toolkit";
+import { mealReduser} from "./mealsSlice";
+import { useDispatch, useSelector, type TypedUseSelectorHook } from "react-redux";
 import { db } from "../db";
-import type { BaseProduct, DeleteProductGroup } from "../types";
-import { format } from "date-fns";
-
-const offlineStorageMiddleware: Middleware =
-  (storeApi) => (next) => async (action) => {
-    const result = next(action);
-    const state = storeApi.getState() as RootState;
-
-    // Проверяем, был ли это экшен добавления ИЛИ удаления продукта
-    if (addProduct.match(action) || deleteProduct.match(action)) {
-      // Для addProduct берем дату из payload, для deleteProduct вычисляем её по выбранной дате
-      const targetDate = addProduct.match(action)
-        ? action.payload.date
-        : format(action.payload.selectedDate, "dd.MM.yy");
-
-      const dayData = state.meal.productsData.find((p) => p.date === targetDate);
-      if (dayData) {
-        // Сохраняем обновленный день (уже без удаленного продукта) в IndexedDB
-        await db.product.put(dayData);
-      }
-    }
-
-    return result;
-  };
-
-export const deleteProductOffline = createAsyncThunk(
-  "meal/deleteProductOffline",
-  async (payload: DeleteProductGroup, { getState }) => {
-    const { selectedDate, item } = payload;
-    const date = format(selectedDate, "dd.MM.yy");
-
-    const state = getState() as RootState;
-    const currentProducts = state.meal.productsData;
-
-    const updatedProducts = currentProducts.map((p) => {
-      if (p.date === date) {
-        return {
-          ...p,
-          items: p.items.filter((i) => String(i.id) !== String(item.id)),
-        };
-      }
-      return p;
-    });
-
-    const targetDay = updatedProducts.find((p) => p.date === date);
-    if (targetDay) {
-      await db.product.put(targetDay);
-    }
-
-    return updatedProducts;
-  }
-);
-
+import type { BaseProduct } from "../types";
+// import { format } from "date-fns";
 import { foodDatabase as staticFoodDatabase } from "../data";
+import { weightReduser } from "./weightSlice";
 
-export const loadOfflineData = createAsyncThunk(
-  "meal/loadOfflineData",
-  async () => {
-    try {
-      const offlineProducts = await db.product.toArray();
-      const offlineGoals = await db.dailyGoals.get("current");
+// const offlineStorageMiddleware: Middleware = (storeApi) => (next) => async (action) => {
+//   // Сначала пропускаем экшен дальше, чтобы Redux Toolkit обновил свой стейт!
+//   const result = next(action);
 
-      // 1. Пытаемся прочитать данные из IndexedDB
-      let offlineFoodDb = await db.foodDatabase.toArray();
+//   // Теперь getState() вернет самый свежий, обновленный стейт
+//   const state = storeApi.getState() as RootState;
 
-      // 2. Находим продукты из статической базы, которых еще нет в оффлайне (по имени)
-      const missingStaticProducts = staticFoodDatabase.filter(
-        (staticProd) =>
-          !offlineFoodDb.some((offProd) => offProd.name === staticProd.name)
-      );
+//   if (addProduct.match(action) || deleteProduct.match(action)) {
+//     // Определяем целевую дату на основе типа экшена
+//     const targetDate = addProduct.match(action) ? action.payload.date : format(action.payload.selectedDate, "dd.MM.yy");
 
-      // 3. Используем безопасный bulkPut вместо bulkAdd, чтобы избежать падений из-за ID
-      if (missingStaticProducts.length > 0) {
-        try {
-          await db.foodDatabase.bulkPut(missingStaticProducts);
-          offlineFoodDb.push(...missingStaticProducts);
-        } catch (dbError) {
-          offlineFoodDb = [...offlineFoodDb, ...missingStaticProducts];
-        }
+//     // Ищем обновленный день в стейте Редакса
+//     const dayData = state.meal.productsData.find((p) => p.date === targetDate);
+
+//     if (dayData) {
+//       await db.product.put(dayData);
+//     }
+//   }
+
+//   return result;
+// };
+
+// export const deleteProductOffline = createAsyncThunk(
+//   "meal/deleteProductOffline",
+//   async (payload: DeleteProductGroup, { getState }) => {
+//     const { selectedDate, item } = payload;
+//     const date = format(selectedDate, "dd.MM.yy");
+
+//     const state = getState() as RootState;
+//     const currentProducts = state.meal.productsData;
+
+//     const updatedProducts = currentProducts.map((p) => {
+//       if (p.date === date) {
+//         return {
+//           ...p,
+//           items: p.items.filter((i) => String(i.id) !== String(item.id)),
+//         };
+//       }
+//       return p;
+//     });
+
+//     const targetDay = updatedProducts.find((p) => p.date === date);
+//     if (targetDay) {
+//       await db.product.put(targetDay);
+//     }
+
+//     return updatedProducts;
+//   }
+// );
+
+export const loadOfflineData = createAsyncThunk("meal/loadOfflineData", async () => {
+  try {
+    const offlineProducts = await db.product.toArray();
+    let offlineFoodDb = await db.foodDatabase.toArray();
+    const missingStaticProducts = staticFoodDatabase.filter(
+      (staticProd) => !offlineFoodDb.some((offProd) => offProd.name === staticProd.name)
+    );
+
+    if (missingStaticProducts.length > 0) {
+      try {
+        await db.foodDatabase.bulkPut(missingStaticProducts);
+        offlineFoodDb.push(...missingStaticProducts);
+      } catch (dbError) {
+        offlineFoodDb = [...offlineFoodDb, ...missingStaticProducts];
       }
-
-      return {
-        products: offlineProducts.length > 0 ? offlineProducts : null,
-        dailyGoals: offlineGoals || null,
-        foodDatabase: offlineFoodDb,
-      };
-    } catch (globalError: any) {
-      return {
-        products: null,
-        dailyGoals: null,
-        foodDatabase: staticFoodDatabase,
-      };
     }
+
+    return {
+      products: offlineProducts.length > 0 ? offlineProducts : null,
+      foodDatabase: offlineFoodDb,
+    };
+  } catch (globalError: any) {
+    return {
+      products: null,
+      foodDatabase: staticFoodDatabase,
+    };
   }
-);
+});
 
 export const addProductToDatabaseOffline = createAsyncThunk(
   "meal/addProductToDatabaseOffline",
   async (newProduct: BaseProduct, { rejectWithValue }) => {
     try {
-      if (!db.foodDatabase) {
-        throw new Error("Таблица 'foodDatabase' не объявлена в классе Dexie!");
-      }
-
-      await db.foodDatabase.put(newProduct); 
-
+      await db.foodDatabase.put(newProduct);
       return newProduct;
     } catch (error: any) {
       console.error("Ошибка при сохранении в IndexedDB:", error);
@@ -128,14 +103,7 @@ export const deleteProductDatabaseOffline = createAsyncThunk(
   "meal/deleteProductDatabaseOffline",
   async (id: string, { rejectWithValue }) => {
     try {
-      if (!db.foodDatabase) {
-        throw new Error("Таблица 'foodDatabase' не объявлена в классе Dexie!");
-      }
-
-      // Удаляем запись из IndexedDB по её уникальному ID
-      await db.foodDatabase.delete(id); 
-
-      // Возвращаем ID, чтобы редюсер знал, какой элемент убрать из UI-стейта
+      await db.foodDatabase.delete(id);
       return id;
     } catch (error: any) {
       console.error("Ошибка при удалении из IndexedDB:", error);
@@ -147,9 +115,9 @@ export const deleteProductDatabaseOffline = createAsyncThunk(
 const store = configureStore({
   reducer: {
     meal: mealReduser,
+    weight: weightReduser,
   },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(offlineStorageMiddleware),
+  // middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(offlineStorageMiddleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

@@ -54,7 +54,7 @@ export const Database = () => {
       {isOpenForm && <DatabaseForm setIsOpenForm={setIsOpenForm} />}
 
       <div className="px-4">
-        <BackButton onBackClick={handleBackClick} />
+        <BackButton onClick={handleBackClick} />
         <div className="p-2">
           <h2>База данных</h2>
           <table className="w-full text-left border-collapse">

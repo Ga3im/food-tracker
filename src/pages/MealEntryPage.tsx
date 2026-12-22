@@ -30,9 +30,7 @@ export const MealEntryPage = () => {
     }
 
     return () => {
-      if (formContainerRef.current) {
-        observer.unobserve(formContainerRef.current);
-      }
+      observer.disconnect();
     };
   }, []);
 
@@ -47,14 +45,13 @@ export const MealEntryPage = () => {
     });
   };
 
-  const isCurrentDay =
-    format(selectedDate, "dd.MM.yy") === format(new Date(), "dd.MM.yy");
+  const isCurrentDay = format(selectedDate, "dd.MM.yy") === format(new Date(), "dd.MM.yy");
 
   const isVisibleForm = isCurrentDay || (!isCurrentDay && editedProduct !== null);
 
   return (
     <div className="relative min-h-screen bg-slate-50 font-sans antialiased pb-10">
-      <BackButton onBackClick={handleBackClick} />
+      <BackButton onClick={handleBackClick} />
 
       <div className="max-w-6xl mx-auto px-4 mt-2">
         <h2 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight mb-6">
@@ -65,14 +62,9 @@ export const MealEntryPage = () => {
         </h2>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 space-y-4">
-            <MealList />
-          </div>
+          <div className="lg:col-span-7 space-y-4"><MealList /></div>
           {isVisibleForm && (
-            <div
-              ref={formContainerRef}
-              className="lg:col-span-5 lg:sticky lg:top-6 w-full"
-            >
+            <div ref={formContainerRef} className="lg:col-span-5 lg:sticky lg:top-6 w-full">
               <Form />
             </div>
           )}

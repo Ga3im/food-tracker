@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { useAppDispatch, useAppSelector } from "../store";
 import {
@@ -29,7 +29,16 @@ export const Form = () => {
   const [isError, setIsError] = useState<boolean>(false);
   const [isAutoKBJU, setIsAutoKBJU] = useState<boolean>(false);
 
-  const { product, editedProduct, isDirectInput, copiedProduct, databaseProducts } = useAppSelector((state) => state.meal);
+  const productNameInputRef = useRef<HTMLInputElement>(null);
+  const weightInputRef = useRef<HTMLInputElement>(null);
+  const proteinInputRef = useRef<HTMLInputElement>(null);
+  const fatInputRef = useRef<HTMLInputElement>(null);
+  const carbInputRef = useRef<HTMLInputElement>(null);
+  const calInputRef = useRef<HTMLInputElement>(null);
+
+  const { product, editedProduct, isDirectInput, copiedProduct, databaseProducts } = useAppSelector(
+    (state) => state.meal
+  );
   const dispatch = useAppDispatch();
   const { mealId } = useParams();
 
@@ -87,25 +96,50 @@ export const Form = () => {
     setCurrentProduct(initialFormState);
   };
 
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" || e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+
+      switch (document.activeElement) {
+        case productNameInputRef.current:
+          weightInputRef.current?.focus();
+          break;
+
+        case weightInputRef.current:
+          proteinInputRef.current?.focus();
+          break;
+
+        case proteinInputRef.current:
+          fatInputRef.current?.focus();
+          break;
+
+        case fatInputRef.current:
+          carbInputRef.current?.focus();
+          break;
+
+        case carbInputRef.current:
+          calInputRef.current?.focus();
+          break;
+
+        default:
+          break;
+      }
+    }
+  };
+
   const handleProductChange = (key: string, value: string) => {
-    // 1. Для названия продукта просто сохраняем текст как есть
     if (key === "productName") {
       setCurrentProduct({ ...currentProduct, [key]: value });
       return;
     }
 
-    // 2. Для числовых полей стандартизируем разделитель (заменяем запятую на точку на лету)
     const normalizedValue = value.replace(",", ".");
 
-    // 3. Если пользователь всё стёр, сохраняем пустую строку '',
-    // благодаря этому инпут станет пустым и не будет подставлять "0"
     if (normalizedValue === "") {
       setCurrentProduct({ ...currentProduct, [key]: "" });
       return;
     }
-    // 4. Проверяем валидность ввода регулярным выражением (разрешает числа и промежуточный ввод вроде "0.")
     if (/^\d*\.?\d*$/.test(normalizedValue)) {
-      // Сохраняем как СТРОКУ, чтобы точка или ноль впереди (например, "0.5") не стирались браузером
       setCurrentProduct({ ...currentProduct, [key]: normalizedValue });
     }
   };
@@ -146,6 +180,8 @@ export const Form = () => {
               <label className="block text-xs font-bold text-slate-500 uppercase mb-1 ml-1">Название продукта</label>
               <div className="relative w-full group">
                 <input
+                  ref={productNameInputRef}
+                  onKeyDown={(e) => handleInputKeyDown(e)}
                   value={currentProduct.productName}
                   onChange={(e) => handleProductChange("productName", e.target.value)}
                   placeholder="Например: Банан"
@@ -187,6 +223,8 @@ export const Form = () => {
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase mb-1 ml-1">Масса (г)</label>
               <input
+                onKeyDown={(e) => handleInputKeyDown(e)}
+                ref={weightInputRef}
                 type="text"
                 inputMode="decimal"
                 value={currentProduct.weight}
@@ -205,23 +243,57 @@ export const Form = () => {
               </label>
 
               <div className="grid grid-cols-4 gap-1.5">
-                {macronutrients.map((mn) => (
-                  <div key={mn.id} className="flex flex-col">
-                    <input
-                      value={currentProduct[mn.nameEN as keyof MealEntry] ?? ""}
-                      onChange={(e) => handleProductChange(mn.nameEN, e.target.value)}
-                      step="any"
-                      type="text"
-                      placeholder={mn.name}
-                      disabled={isAutoKBJU}
-                      className={`w-full bg-slate-50 border rounded-lg px-2 py-1.5 text-center outline-none focus:border-indigo-500 disabled:bg-slate-100 disabled:text-slate-400 text-xs font-bold transition-colors  isError && product.calories <= 0
+                <div className="flex flex-col">
+                  <input
+                    onKeyDown={(e) => handleInputKeyDown(e)}
+                    ref={proteinInputRef}
+                    value={currentProduct["proteins" as keyof MealEntry] ?? ""}
+                    onChange={(e) => handleProductChange("proteins", e.target.value)}
+                    step="any"
+                    type="text"
+                    placeholder="Белки"
+                    disabled={isAutoKBJU}
+                    className={`w-full bg-slate-50 border rounded-lg px-2 py-1.5 text-center outline-none focus:border-indigo-500 disabled:bg-slate-100 disabled:text-slate-400 text-xs font-bold transition-colors  isError && product.calories <= 0
                         ? "border-red-500"
                         : "border-slate-200"
                     }`}
-                    />
-                    <span className="text-[9px] text-center text-slate-400 font-bold mt-0.5">{mn.name}</span>
-                  </div>
-                ))}
+                  />
+                  <span className="text-[9px] text-center text-slate-400 font-bold mt-0.5">Белки</span>
+                </div>
+                <div className="flex flex-col">
+                  <input
+                    onKeyDown={(e) => handleInputKeyDown(e)}
+                    ref={fatInputRef}
+                    value={currentProduct["fats" as keyof MealEntry] ?? ""}
+                    onChange={(e) => handleProductChange("fats", e.target.value)}
+                    step="any"
+                    type="text"
+                    placeholder="Жиры"
+                    disabled={isAutoKBJU}
+                    className={`w-full bg-slate-50 border rounded-lg px-2 py-1.5 text-center outline-none focus:border-indigo-500 disabled:bg-slate-100 disabled:text-slate-400 text-xs font-bold transition-colors  isError && product.calories <= 0
+                        ? "border-red-500"
+                        : "border-slate-200"
+                    }`}
+                  />
+                  <span className="text-[9px] text-center text-slate-400 font-bold mt-0.5">Жиры</span>
+                </div>
+                <div className="flex flex-col">
+                  <input
+                    onKeyDown={(e) => handleInputKeyDown(e)}
+                    ref={carbInputRef}
+                    value={currentProduct["carbs" as keyof MealEntry] ?? ""}
+                    onChange={(e) => handleProductChange("carbs", e.target.value)}
+                    step="any"
+                    type="text"
+                    placeholder="Углеводы"
+                    disabled={isAutoKBJU}
+                    className={`w-full bg-slate-50 border rounded-lg px-2 py-1.5 text-center outline-none focus:border-indigo-500 disabled:bg-slate-100 disabled:text-slate-400 text-xs font-bold transition-colors  isError && product.calories <= 0
+                        ? "border-red-500"
+                        : "border-slate-200"
+                    }`}
+                  />
+                  <span className="text-[9px] text-center text-slate-400 font-bold mt-0.5">Углеводы</span>
+                </div>
 
                 {/* Калории в конце того же ряда */}
                 <div className="flex flex-col">
@@ -230,6 +302,7 @@ export const Form = () => {
                     onChange={(e) => {
                       handleProductChange("calories", e.target.value);
                     }}
+                    ref={calInputRef}
                     step="any"
                     type="text"
                     placeholder="Ккал"
@@ -253,7 +326,7 @@ export const Form = () => {
             )}
             <div className="pt-1 space-y-2">
               <button
-                disabled={isFormInvalid}
+                disabled={isAutoKBJU ? !currentProduct.productName || !currentProduct.weight : isFormInvalid}
                 type="submit"
                 className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md active:scale-[0.99] transition-all text-sm disabled:opacity-50"
               >
