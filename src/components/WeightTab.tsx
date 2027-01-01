@@ -58,13 +58,13 @@ export const WeightTab = () => {
 
         <div>
           <div className="flex justify-end pb-1">
-            <button onClick={handleFullInfoWeight}>
+            <button className="cursor-pointer" onClick={handleFullInfoWeight}>
               <ExpandIcon />
             </button>
           </div>
-          <tr className="flex justify-center bg-slate-100 border-slate-200 text-[11px] font-bold uppercase text-slate-600">
-            <th className="w-full py-3 px-3 border-slate-200">Дата</th>
-            <th className="w-full py-3 px-2 border-slate-200 text-center">Вес (кг)</th>
+          <tr className="flex justify-center border border-[#444] bg-slate-100 border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+            <th className="w-full dark:bg-[#555] border-r dark:text-white py-3 px-3 border-slate-200">Дата</th>
+            <th className="w-full dark:bg-[#555] dark:text-white py-3 px-2 border-slate-200 text-center">Вес (кг)</th>
           </tr>
           {Object.entries(weightData)
             .slice(-3)
@@ -75,7 +75,7 @@ export const WeightTab = () => {
               return (
                 <tr
                   key={date}
-                  className="group flex justify-center border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600 hover:bg-slate-50"
+                  className="group flex justify-center border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600 hover:bg-slate-50 dark:hover:bg-[#bebebe]"
                 >
                   <td className="w-full py-3 px-3 border-l border-r border-slate-200 text-center">
                     {format(parsedDate, "d MMMM", { locale: ru })}
@@ -108,7 +108,7 @@ export const WeightTab = () => {
               type="text"
               inputMode="decimal"
               placeholder="Вес"
-              className={`w-full bg-slate-50 border rounded-xl px-3 py-2 outline-none focus:border-indigo-500 ${
+              className={`w-full bg-slate-50 dark:bg-[#444] border rounded-xl px-3 py-2 outline-none focus:border-indigo-500 ${
                 error && "text-[red]"
               } transition-all text-sm font-medium `}
             />

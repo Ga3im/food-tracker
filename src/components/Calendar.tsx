@@ -62,7 +62,7 @@ export const Calendar = () => {
   };
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden max-w-md mx-auto">
+    <div className="bg-white dark:bg-[#404040] rounded-3xl shadow-sm border border-slate-100 overflow-hidden max-w-md mx-auto">
       <div className="p-4 flex justify-between items-center bg-indigo-600 text-white">
         <button
           onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
@@ -88,7 +88,7 @@ export const Calendar = () => {
       <div className="p-4">
         <div className="grid grid-cols-7 mb-2">
           {weekDays.map((day) => (
-            <div key={day} className="text-center text-[10px] font-bold text-slate-400 uppercase">
+            <div key={day} className="text-center dark:text-[#909090] text-[10px] font-bold text-slate-400 uppercase">
               {day}
             </div>
           ))}
@@ -105,9 +105,9 @@ export const Calendar = () => {
               <button
                 key={day.toString()}
                 onClick={() => handleSelectDate(day)}
-                className={`
+                className={`hover:dark:bg-[#727272]
                   h-12 w-full rounded-xl flex flex-col items-center justify-center relative transition-all
-                  ${!isCurrentMonth ? "text-slate-300" : "text-slate-700"}
+                  ${!isCurrentMonth ? "text-slate-300 dark:text-[#606060]" : "text-slate-700 dark:text-white"}
                   ${isSelected ? "bg-indigo-600 text-white shadow-md scale-105 z-10" : "hover:bg-slate-50"}
                   ${isToday && !isSelected ? "border border-indigo-200" : ""}
                 `}
@@ -125,9 +125,9 @@ export const Calendar = () => {
       </div>
 
       {/* Инфо-панель снизу */}
-      <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-xs">
+      <div className="px-6 py-3 bg-slate-50 dark:bg-[#404040] border-t border-slate-100 flex justify-between items-center text-xs">
         <span className="text-slate-500">
-          Выбрано: <b className="text-slate-700">{format(selectedDate, "d MMMM", { locale: ru })}</b>
+          Выбрано: <b className="text-slate-700 dark:text-white">{format(selectedDate, "d MMMM", { locale: ru })}</b>
         </span>
         <button
           onClick={() => {

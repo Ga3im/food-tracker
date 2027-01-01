@@ -59,7 +59,7 @@ export const Database = () => {
           <h2>База данных</h2>
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+              <tr className="bg-slate-100 dark:bg-[#222] dark:text-white border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
                 <th className="py-3 px-3 border-r border-slate-200">Название</th>
                 <th className="py-3 px-2 border-r border-slate-200 text-center">
                   Б <br />
@@ -89,19 +89,19 @@ export const Database = () => {
                     onTouchCancel={clearTouchTimer}
                   >
                     <tr className="border-b border-slate-200 last:border-b-0 hover:bg-slate-50/50 transition-colors">
-                      <td className="py-3 px-2 font-semibold text-slate-800 text-sm border-r border-slate-200 break-words">
+                      <td className="py-3 dark:text-white px-2 font-semibold text-slate-800 text-sm border-r border-slate-200 break-words">
                         {item.name}
                       </td>
-                      <td className="text-center py-3 px-2 text-slate-600 text-sm border-r border-slate-200">
+                      <td className="text-center dark:text-white py-3 px-2 text-slate-600 text-sm border-r border-slate-200">
                         {Number(item.proteins).toFixed(1)}
                       </td>
-                      <td className="text-center py-3 px-2 text-slate-600 text-sm border-r border-slate-200">
+                      <td className="text-center dark:text-white py-3 px-2 text-slate-600 text-sm border-r border-slate-200">
                         {Number(item.fats).toFixed(1)}
                       </td>
-                      <td className="text-center py-3 px-2 text-slate-600 text-sm border-r border-slate-200">
+                      <td className="text-center dark:text-white py-3 px-2 text-slate-600 text-sm border-r border-slate-200">
                         {Number(item.carbs).toFixed(1)}
                       </td>
-                      <td className="text-center py-3 px-3 font-bold text-slate-900 text-sm">
+                      <td className="text-center dark:text-white py-3 px-3 font-bold text-slate-900 text-sm">
                         {Number(item.calories).toFixed(0)}
                       </td>
                     </tr>
@@ -114,7 +114,7 @@ export const Database = () => {
             <div className="fixed bottom-6 left-0 right-0 px-4">
               <button
                 onClick={handleOpenForm}
-                className="max-w-md mx-auto w-full flex items-center justify-center gap-2 py-2 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-transform active:scale-[0.98] shadow-xl shadow-indigo-200"
+                className="max-w-md mx-auto w-full flex items-center justify-center gap-2 py-2 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-transform active:scale-[0.98] shadow-xl shadow-indigo-200 dark:shadow-black"
               >
                 <>
                   <PlusIcon />
