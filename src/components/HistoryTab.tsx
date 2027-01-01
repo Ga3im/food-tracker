@@ -170,7 +170,7 @@ export const History = () => {
             </div>
           )
         ) : displayItems.length === 0 ? (
-          <div className="bg-white p-10 rounded-xl border border-slate-200 text-center">
+          <div className="bg-white dark:bg-[#404040] p-10 rounded-xl border border-slate-200 text-center">
             <p className="text-slate-400">Нет записей за этот день</p>
           </div>
         ) : (

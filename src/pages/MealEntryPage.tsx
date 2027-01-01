@@ -50,7 +50,7 @@ export const MealEntryPage = () => {
   const isVisibleForm = isCurrentDay || (!isCurrentDay && editedProduct !== null);
 
   return (
-    <div className="relative min-h-screen bg-slate-50 font-sans antialiased pb-10">
+    <div className="dark:bg-slate-950 relative min-h-screen bg-slate-50 font-sans antialiased pb-10">
       <BackButton onClick={handleBackClick} />
 
       <div className="max-w-6xl mx-auto px-4 mt-2">

@@ -6,6 +6,7 @@ import type { BaseProduct } from "../types";
 // import { format } from "date-fns";
 import { foodDatabase as staticFoodDatabase } from "../data";
 import { weightReduser } from "./weightSlice";
+import { themeReduser } from "./themeSlice";
 
 // const offlineStorageMiddleware: Middleware = (storeApi) => (next) => async (action) => {
 //   // Сначала пропускаем экшен дальше, чтобы Redux Toolkit обновил свой стейт!
@@ -116,6 +117,7 @@ const store = configureStore({
   reducer: {
     meal: mealReduser,
     weight: weightReduser,
+    theme: themeReduser,
   },
   // middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(offlineStorageMiddleware),
 });

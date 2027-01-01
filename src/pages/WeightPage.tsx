@@ -45,11 +45,11 @@ export const WeightPage = () => {
         </button>
       </div>
 
-      <table className="w-full border-collapse">
+      <table className="w-full border-collapse mb-2">
         <thead>
-          <tr className="flex justify-center bg-slate-100 border-slate-200 text-[11px] font-bold uppercase text-slate-600">
-            <th className="w-full py-3 px-3 border-slate-200">Дата</th>
-            <th className="w-full py-3 px-2 border-slate-200 text-center">Вес (кг)</th>
+          <tr className="flex justify-center border border-[#444] bg-slate-100 border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+            <th className="w-full dark:bg-[#555] border-r dark:text-white py-3 px-3 border-slate-200">Дата</th>
+            <th className="w-full dark:bg-[#555] dark:text-white py-3 px-2 border-slate-200 text-center">Вес (кг)</th>
           </tr>
         </thead>
         <tbody>

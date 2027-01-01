@@ -62,7 +62,7 @@ export const WeightChart = ({ entries }: WeightChartProps) => {
   const polylinePoints = points.map((p) => `${p.x},${p.y}`).join(" ");
 
   return (
-    <div className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
+    <div className="w-full dark:bg-[#222] bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="w-full h-auto overflow-visible select-none"

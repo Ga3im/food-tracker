@@ -43,10 +43,10 @@ export const Options = () => {
           <div
             onClick={() => handleMealClick(meal)}
             key={meal}
-            className="group bg-white p-4 rounded-xl border border-slate-200 flex justify-between items-center hover:shadow-md transition-shadow"
+            className="group bg-white dark:bg-black p-4 rounded-xl border border-slate-200 dark:border-[#444] flex justify-between items-center hover:shadow-md transition-shadow cursor-pointer hover:scale-[1.01] active:scale-[0.99] hover:shadow-white active:border-white"
           >
             <div className="flex flex-col">
-              <span className="text-lg font-semibold text-slate-800">
+              <span className="text-lg font-semibold text-slate-800 dark:text-white">
                 {meal === "breakfast" && "Завтрак"}
                 {meal === "lunch" && "Обед"}
                 {meal === "dinner" && "Ужин"}

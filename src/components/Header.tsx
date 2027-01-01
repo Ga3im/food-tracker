@@ -51,14 +51,14 @@ export const Header = () => {
 
   return (
     <header
-      className={`sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 transition-transform duration-300 ${
+      className={`sticky top-0 z-50 bg-white/80 dark:bg-[#444444] backdrop-blur-md border-b border-slate-200 transition-transform duration-300 ${
         isVisible ? "translate-y-0" : "-translate-y-full"
       }`}
     >
       <div className="mx-auto px-4 h-16 flex items-center justify-between">
         <span
           onClick={handleLogoClick}
-          className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent cursor-pointer select-none"
+          className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text dark:text-[aliceblue] text-transparent cursor-pointer select-none"
         >
           DailyEat
         </span>

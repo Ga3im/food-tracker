@@ -62,7 +62,7 @@ export const SearchInput = ({ setisSearching }: SearchInputProps) => {
           value={inputValue}
           onChange={handleInputChange}
           placeholder="Поиск продуктов..."
-          className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-4 pr-12 py-2.5 text-sm font-medium text-slate-800 outline-none focus:border-indigo-500 focus:bg-white transition-all shadow-sm group-hover:border-slate-300"
+          className="w-full bg-slate-50 dark:bg-[#404040] dark:text-white border border-slate-200 rounded-2xl pl-4 pr-12 py-2.5 text-sm font-medium text-slate-800 outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-[#727272] transition-all shadow-sm group-hover:border-slate-300"
         />
 
         <button
